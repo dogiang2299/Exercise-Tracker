@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Exercise Tracker</title>
+</head>
+<body>
+<h1>Exercise Tracker</h1>
+
+<form id="new-user-form">
+  <input type="text" name="username" placeholder="Username" required>
+  <button>Create User</button>
+</form>
+
+<form id="new-exercise-form">
+  <input type="text" name="userId" placeholder="User ID" required>
+  <input type="text" name="description" placeholder="Description" required>
+  <input type="number" name="duration" placeholder="Duration" required>
+  <input type="date" name="date">
+  <button>Add Exercise</button>
+</form>
+
+<form id="log-form">
+  <input type="text" name="userId" placeholder="User ID" required>
+  <input type="date" name="from">
+  <input type="date" name="to">
+  <input type="number" name="limit" placeholder="Limit">
+  <button>Get Logs</button>
+</form>
+
+<pre id="result"></pre>
+
+<script>
+const result = document.getElementById('result');
+
+document.getElementById('new-user-form').onsubmit = async (e) => {
+  e.preventDefault();
+  const form = e.target;
+  const data = new URLSearchParams(new FormData(form));
+  const res = await fetch('/api/users', { method: 'POST', body: data });
+  const json = await res.json();
+  result.textContent = JSON.stringify(json, null, 2);
+};
+
+document.getElementById('new-exercise-form').onsubmit = async (e) => {
+  e.preventDefault();
+  const form = e.target;
+  const data = new URLSearchParams(new FormData(form));
+  const userId = form.userId.value;
+  const res = await fetch(`/api/users/${userId}/exercises`, { method: 'POST', body: data });
+  const json = await res.json();
+  result.textContent = JSON.stringify(json, null, 2);
+};
+
+document.getElementById('log-form').onsubmit = async (e) => {
+  e.preventDefault();
+  const form = e.target;
+  const userId = form.userId.value;
+  const params = new URLSearchParams(new FormData(form));
+  const res = await fetch(`/api/users/${userId}/logs?${params.toString()}`);
+  const json = await res.json();
+  result.textContent = JSON.stringify(json, null, 2);
+};
+</script>
+</body>
+</html>
